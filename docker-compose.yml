@@ -1,0 +1,40 @@
+version: "3.8"
+
+services:
+  mysql:
+    image: "mysql:latest"
+    container_name: "mysql"
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_DATABASE: chat
+      MYSQL_ROOT_PASSWORD: root
+    networks:
+      - two-tier
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD","mysqladmin","ping","-h","localhost","-uroot","-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  message-app:
+    image: shivamchouhantech/two-tier-app:latest
+    ports:
+      - "8080:8080"
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_DB: "chat"
+      MYSQL_USERNAME: "root"
+      MYSQL_PASSWORD: "root"
+    depends_on:
+      - mysql
+    networks:
+      - two-tier
+
+networks:
+  two-tier:
+volumes:
+  mysql-data:
